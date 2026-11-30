@@ -498,7 +498,7 @@ function mulai3D(THREE, OrbitControls) {
   function tempel(el, x, y, z, teks, keadaan) {
     vek.set(x, y, z).project(kamera);
     if (vek.z > 1 || Math.abs(vek.x) > 1.05 || Math.abs(vek.y) > 1.05) { el.hidden = true; return; }
-    if (el.textContent !== teks) el.textContent = teks;
+    if (el.__mentah !== teks) { el.__mentah = teks; el.textContent = teks; }
     el.setAttribute('data-state', keadaan);
     el.style.left = ((vek.x * 0.5 + 0.5) * 100) + '%'; el.style.top = ((-vek.y * 0.5 + 0.5) * 100) + '%';
     el.hidden = false;

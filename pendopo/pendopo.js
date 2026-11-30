@@ -402,7 +402,7 @@
     elLapis.appendChild(el); label[kunci] = el; return el;
   }
   function letakkan(el, x, y, teks) {
-    el.textContent = teks;
+    if (el.__mentah !== teks) { el.__mentah = teks; el.textContent = teks; }
     el.style.left = (x / W * 100) + '%'; el.style.top = (y / H * 100) + '%';
     el.hidden = false;
   }

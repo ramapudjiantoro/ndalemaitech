@@ -440,3 +440,42 @@ html.dark .bg-\[\#FEF8EC\] { background-color: #241F0E; }
 html.dark .bg-\[\#FEF8EC\] .text-\[\#8a6d1f\],
 html.dark .text-\[\#8a6d1f\] { color: #E2C57A; }
 html.dark .bg-\[\#E6F4EC\] { background-color: #10241A; }
+
+/* --------------------------------------------------------------------------
+   Pengalih bahasa (ID / EN) — di samping tombol tema
+   -------------------------------------------------------------------------- */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: .8rem;
+  letter-spacing: .03em;
+  color: var(--navy);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: background-color .2s ease, color .2s ease, transform .15s ease;
+}
+.lang-toggle:hover { background: var(--mist); }
+.lang-toggle:active { transform: scale(0.94); }
+.lang-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.lang-toggle [data-l] { opacity: .45; transition: opacity .2s ease, color .2s ease; }
+.lang-toggle [data-l].aktif { opacity: 1; color: var(--brand); }
+.lang-toggle .lang-pemisah { opacity: .35; font-weight: 500; }
+html.dark .lang-toggle { color: #DCE8F4; }
+html.dark .lang-toggle:hover { background: rgba(255, 255, 255, .08); }
+html.dark .lang-toggle [data-l].aktif { color: #7DB6EA; }
+@media (max-width: 767px) {
+  .lang-toggle { min-width: 0; padding: 0 2px; gap: 0; font-size: .7rem; letter-spacing: -.01em; }
+  .lang-toggle .lang-pemisah { margin: 0 1px; }
+}
+@media (max-width: 400px) {
+  .lang-toggle { margin: 0 -3px; font-size: .66rem; }
+}
