@@ -173,6 +173,9 @@
     '24/7 (bakul dilarang libur, kecuali mati)': "24/7 (a trader never takes a day off, unless he's dead)",
     'Saya Eksis Di': 'Find Me On',
     'Tertarik layanan apa?': 'Which service are you interested in?',
+    'Mau kenal saya lebih jauh?': 'Want to know more about me?',
+    'Lihat profil, pengalaman, dan project lain yang pernah saya kerjakan.': "See my profile, experience, and other projects I've worked on.",
+    'Buka Portfolio Pribadi Saya': 'Open My Personal Portfolio',
     'Pilih layanan yang anda minati, lalu langsung ngobrol via WhatsApp — gratis, no pressure.':
       "Pick the service you're interested in, then chat right away on WhatsApp — free, no pressure.",
     'Layanan yang Diminati': 'Service of Interest',
