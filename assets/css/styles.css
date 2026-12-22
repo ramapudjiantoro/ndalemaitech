@@ -281,6 +281,32 @@ textarea:focus-visible,
   border-radius: 6px;
 }
 
+/* Bingkai HP untuk screenshot aplikasi di hero */
+.phone {
+  width: min(280px, 74vw);
+  margin: 0 auto;
+  padding: 8px;
+  border-radius: 40px;
+  background: #0B1826;
+  border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow: 0 24px 60px rgba(4, 14, 26, .45);
+}
+.phone img { display: block; width: 100%; height: auto; border-radius: 32px; }
+
+/* Foto + nama founder = link ke portfolio pribadi */
+.founder-photo { display: inline-block; align-self: flex-start; flex-shrink: 0; border-radius: 50%; transition: box-shadow .2s ease; }
+.founder-photo:hover { box-shadow: 0 0 0 4px rgba(159, 196, 232, .55); }
+a.founder-photo:focus-visible { border-radius: 50%; outline-color: #9FC4E8; }
+.founder-name {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition: color .2s ease;
+}
+.founder-name:hover { color: #9FC4E8; }
+a.founder-name:focus-visible { outline-color: #9FC4E8; }
+
 /* Photo / screenshot placeholder zone */
 .placeholder {
   display: flex;
