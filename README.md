@@ -28,10 +28,17 @@ build dependency so unused classes are purged — see "Productionizing" below.)
 
 ## Design system (per PRD §11)
 
-- **Colors** — Navy `#1A3C5E` (brand), Blue `#2E75B6` (CTA/accent), `#F8FAFC` / `#EBF4FB`
-  backgrounds, `#38A169` success, `#D69E2E` note. Defined as CSS vars in `assets/css/styles.css`
-  and mirrored in each page's inline `tailwind.config`.
-- **Type** — Poppins (display/headings) + Lora (body). Loaded from Google Fonts.
+- **Colors** — two accents only: Blue `#2E75B6` (action/emphasis) and WhatsApp green `#25D366`
+  (WhatsApp buttons only), on navy, white and grey neutrals. Tokens live in `assets/css/styles.css`;
+  `html.dark` overrides them for dark mode.
+- **Type** — Montserrat for everything, Newsreader Italic for emphasis only (`<em>`, `.label`,
+  `.kutipan`). Three sizes: `display`, `title`, `body`. `assets/js/tailwind-config.js` replaces
+  Tailwind's default sizes, so no others are available.
+- **Grid** — 12 columns (`.wadah` + `.grid-12` + `.k-N`), 24px gutter, 1200px container.
+- **Motion** — staggered reveal, scroll-linked `--p`, button feedback (`main.js`), WebGL hero
+  (`hero-gl.js`). All off under `prefers-reduced-motion`.
+- **Copy changes** — update the matching entry in `assets/js/i18n.js`; it matches exact text per
+  text node, so a heading with `<em>` needs one entry per fragment.
 - **Principles** — Clarity over cleverness, trust-first, mobile-first, conversion-focused,
   performance-conscious. (Heavy effects like glassmorphism were deliberately avoided — they
   conflict with the PRD's audience and performance targets.)

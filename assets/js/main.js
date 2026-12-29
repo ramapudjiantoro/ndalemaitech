@@ -1,8 +1,8 @@
 /* ==========================================================================
    Ndalem AI Tech — shared behaviour
    - Mobile menu toggle
-   - Scroll reveal (IntersectionObserver, reduced-motion aware)
-   - Contact form: client-side validation + success feedback (FR-09, FR-10)
+   - Tema terang/gelap
+   - Muncul bertahap, gerak mengikuti scroll, respons tombol (semua mati saat "kurangi gerakan")
    ========================================================================== */
 (function () {
   'use strict';
@@ -56,8 +56,8 @@
   var toggle = document.getElementById('menu-toggle');
   var menu = document.getElementById('mobile-menu');
   if (toggle && menu) {
-    toggle.addEventListener('click', function () {
-      var open = menu.classList.toggle('open');
+    var aturMenu = function (open) {
+      menu.classList.toggle('open', open);
       toggle.setAttribute('aria-expanded', String(open));
       var openIcon = toggle.querySelector('[data-icon="open"]');
       var closeIcon = toggle.querySelector('[data-icon="close"]');
@@ -65,102 +65,99 @@
         openIcon.classList.toggle('hidden', open);
         closeIcon.classList.toggle('hidden', !open);
       }
+    };
+    toggle.addEventListener('click', function () { aturMenu(!menu.classList.contains('open')); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menu.classList.contains('open')) { aturMenu(false); toggle.focus(); }
     });
     // Close after choosing a destination
     menu.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', function () {
-        menu.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-      });
+      a.addEventListener('click', function () { aturMenu(false); });
     });
   }
 
-  /* ---- Scroll reveal ----------------------------------------------------- */
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* ---- Muncul bertahap ---------------------------------------------------- */
+  // Anak .reveal di dalam [data-urut] muncul bergiliran (80ms, maks. 6 langkah).
+  document.querySelectorAll('[data-urut]').forEach(function (grup) {
+    grup.querySelectorAll('.reveal').forEach(function (el, i) {
+      el.style.setProperty('--urut', Math.min(i, 5));
+    });
+  });
   var revealEls = document.querySelectorAll('.reveal');
-  if (reduce || !('IntersectionObserver' in window)) {
-    revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+  function tampilkan(el) {
+    el.classList.add('is-visible');
+    // Setelah selesai, lepas kelasnya supaya tidak mengganggu animasi lain.
+    setTimeout(function () { el.classList.remove('reveal', 'is-visible'); }, 1300);
+  }
+  if (reduceMotion || !('IntersectionObserver' in window)) {
+    revealEls.forEach(function (el) { el.classList.remove('reveal'); });
   } else {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          io.unobserve(entry.target);
-        }
+        if (entry.isIntersecting) { tampilkan(entry.target); io.unobserve(entry.target); }
       });
-    }, { threshold: 0.14, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
     revealEls.forEach(function (el) { io.observe(el); });
+  }
+  window.__natSiap = true;   // dibaca skrip di <head>: isi halaman aman ditampilkan bertahap
+
+  /* ---- Gerak mengikuti scroll --------------------------------------------- */
+  // Tiap elemen [data-gerak] mendapat --p (0..1); bentuk geraknya diatur di CSS.
+  //   keluar : 0 saat halaman di atas, 1 setelah lewat satu layar
+  //   masuk  : 0 saat menyentuh bawah layar, 1 saat atasnya mencapai 45% layar
+  if (!reduceMotion) {
+    var gerak = [].slice.call(document.querySelectorAll('[data-gerak]'));
+    var progres = document.querySelector('.progres');
+    var dijadwalkan = false;
+    var jepit = function (n) { return Math.max(0, Math.min(1, n)); };
+    var hitung = function () {
+      dijadwalkan = false;
+      var tinggi = window.innerHeight;
+      var sisa = document.documentElement.scrollHeight - tinggi;
+      var nilai = gerak.map(function (el) {
+        if (el.getAttribute('data-gerak') === 'keluar') return jepit(window.scrollY / tinggi);
+        return jepit((tinggi - el.getBoundingClientRect().top) / (tinggi * 0.55));
+      });
+      gerak.forEach(function (el, i) { el.style.setProperty('--p', nilai[i].toFixed(4)); });
+      if (progres) progres.style.setProperty('--p', sisa > 0 ? jepit(window.scrollY / sisa).toFixed(4) : 0);
+    };
+    var jadwalkan = function () {
+      if (!dijadwalkan) { dijadwalkan = true; requestAnimationFrame(hitung); }
+    };
+    window.addEventListener('scroll', jadwalkan, { passive: true });
+    window.addEventListener('resize', jadwalkan);
+    window.addEventListener('load', jadwalkan);
+    hitung();
+  }
+
+  /* ---- Tombol WhatsApp menjawab ------------------------------------------- */
+  document.querySelectorAll('.btn[href*="wa.me"]').forEach(function (btn) {
+    var jawab = document.createElement('span');
+    jawab.className = 'btn-jawab';
+    jawab.setAttribute('aria-hidden', 'true');
+    jawab.textContent = 'Membuka WhatsApp…';
+    btn.appendChild(jawab);
+    var jeda;
+    btn.addEventListener('click', function () {
+      btn.classList.add('membuka');
+      clearTimeout(jeda);
+      jeda = setTimeout(function () { btn.classList.remove('membuka'); }, 2200);
+    });
+  });
+
+  // Tombol mengambang hanya muncul bila tidak ada tombol WhatsApp lain di layar.
+  var apung = document.querySelector('.wa-float');
+  var waUtama = document.querySelectorAll('main .btn-wa');
+  if (apung && waUtama.length && 'IntersectionObserver' in window) {
+    var tampak = new Set();
+    var ioWa = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) tampak.add(e.target); else tampak.delete(e.target); });
+      apung.classList.toggle('sembunyi', tampak.size > 0);
+    });
+    waUtama.forEach(function (b) { ioWa.observe(b); });
   }
 
   /* ---- Footer year ------------------------------------------------------- */
   var yearEl = document.getElementById('year');
   if (yearEl) { yearEl.textContent = new Date().getFullYear(); }
-
-  /* ---- Contact form ------------------------------------------------------ */
-  var form = document.getElementById('inquiry-form');
-  if (!form) return;
-
-  var WA_NUMBER = '6282135222635';
-
-  function showError(field, msg) {
-    field.setAttribute('aria-invalid', 'true');
-    var err = document.getElementById(field.id + '-error');
-    if (err) { err.textContent = msg; err.classList.add('show'); }
-  }
-  function clearError(field) {
-    field.removeAttribute('aria-invalid');
-    var err = document.getElementById(field.id + '-error');
-    if (err) { err.classList.remove('show'); }
-  }
-
-  form.querySelectorAll('.field').forEach(function (f) {
-    f.addEventListener('input', function () { clearError(f); });
-  });
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-
-    // Honeypot anti-spam (FR-11)
-    var hp = form.querySelector('[name="company_website"]');
-    if (hp && hp.value.trim() !== '') { return; }
-
-    var ok = true;
-    var firstInvalid = null;
-
-    function check(id, test, msg) {
-      var field = document.getElementById(id);
-      if (!field) return;
-      if (!test(field.value.trim())) {
-        showError(field, msg);
-        ok = false;
-        if (!firstInvalid) firstInvalid = field;
-      } else {
-        clearError(field);
-      }
-    }
-
-    check('nama', function (v) { return v.length >= 2; }, 'Mohon isi nama lengkap anda.');
-    check('penginapan', function (v) { return v.length >= 2; }, 'Mohon isi nama penginapan anda.');
-    check('whatsapp', function (v) { return /^[0-9+\s\-()]{8,}$/.test(v); }, 'Masukkan nomor WhatsApp yang valid.');
-    check('layanan', function (v) { return v !== ''; }, 'Silakan pilih layanan yang diminati.');
-
-    if (!ok) {
-      if (firstInvalid) firstInvalid.focus();
-      return;
-    }
-
-    // Success feedback (FR-10). In production, POST to Formspree / API route.
-    var btn = document.getElementById('submit-btn');
-    if (btn) { btn.disabled = true; btn.textContent = 'Mengirim…'; }
-
-    setTimeout(function () {
-      form.classList.add('hidden');
-      var success = document.getElementById('form-success');
-      if (success) {
-        success.classList.remove('hidden');
-        success.setAttribute('tabindex', '-1');
-        success.focus();
-      }
-    }, 600);
-  });
 })();
